@@ -26,7 +26,11 @@ export const initializeBinaryJack = [
 
       await db.$transaction(async (tx) => {
         const game = await tx.game.findUnique({
-          where: { id: gameId, status: "PENDING" },
+          where: {
+            id: gameId,
+            status: "PENDING",
+            userId: req.session!.user.id,
+          },
           include: { user: { select: { id: true, gold: true } } },
         });
 

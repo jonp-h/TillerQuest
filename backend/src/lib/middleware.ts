@@ -84,10 +84,14 @@ export const validateRequestSignature = (
   const signature = req.headers["x-signature"] as string;
   const timestamp = req.headers["x-timestamp"] as string;
   const nonce = req.headers["x-nonce"] as string;
+  const apiKeyPrefix =
+    typeof apiKey === "string" && apiKey.length > 4
+      ? `${apiKey.slice(0, 4)}...`
+      : "[redacted]";
 
   if (!apiKey || !signature || !timestamp || !nonce) {
     logger.warn(
-      `Invalid request received: API Key: ${apiKey}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
+      `Invalid request received: API Key prefix: ${apiKeyPrefix}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
     );
     res.status(401).json({
       error: "Missing required authentication headers",
@@ -103,7 +107,7 @@ export const validateRequestSignature = (
 
   if (timeDiff > 5 * 60 * 1000) {
     logger.warn(
-      `Invalid timestamp request received: API Key: ${apiKey}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
+      `Invalid timestamp request received: API Key prefix: ${apiKeyPrefix}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
     );
     // 5 minutes tolerance
     res.status(401).json({ error: "Request timestamp too old or invalid" });
@@ -115,7 +119,7 @@ export const validateRequestSignature = (
 
   if (!validApiKey || apiKey !== validApiKey) {
     logger.warn(
-      `Invalid api key request received: API Key: ${apiKey}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
+      `Invalid api key request received: API Key prefix: ${apiKeyPrefix}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
     );
     res.status(401).json({ error: "Invalid API key" });
     return;
@@ -123,7 +127,7 @@ export const validateRequestSignature = (
 
   if (!apiSecret) {
     logger.warn(
-      `Invalid api key secret received: API Key: ${apiKey}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
+      `Invalid api key secret received: API Key prefix: ${apiKeyPrefix}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
     );
     res
       .status(500)
@@ -149,7 +153,7 @@ export const validateRequestSignature = (
   // Validate nonce to prevent replay attacks
   if (!validateNonce(nonce)) {
     logger.warn(
-      `Invalid nonce received: API Key: ${apiKey}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
+      `Invalid nonce received: API Key prefix: ${apiKeyPrefix}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
     );
     res.status(401).json({ error: "Nonce already used or invalid format" });
     return;
@@ -157,7 +161,7 @@ export const validateRequestSignature = (
 
   if (signature !== expectedSignature) {
     logger.warn(
-      `Invalid request signature received: API Key: ${apiKey}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
+      `Invalid request signature received: API Key prefix: ${apiKeyPrefix}, Timestamp: ${timestamp}, Nonce: ${nonce}`,
     );
     res.status(401).json({ error: "Invalid request signature" });
     return;

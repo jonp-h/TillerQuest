@@ -16,7 +16,11 @@ export const startBinaryJackRound = [
       const gameId = req.params.gameId;
 
       const game = await db.game.findUnique({
-        where: { id: gameId, status: "INPROGRESS" },
+        where: {
+          id: gameId,
+          status: "INPROGRESS",
+          userId: req.session!.user.id,
+        },
       });
 
       if (!game) {
